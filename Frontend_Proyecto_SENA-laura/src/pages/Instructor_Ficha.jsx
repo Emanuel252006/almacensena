@@ -10,7 +10,7 @@ import { saveAs } from "file-saver";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import EditFichasModal from "../components/EditFichasModal";
-import AddFichasModal from "../components/AddFichasModal";
+import AddInstructorFichaModal from "../components/AddInstructorFichaModal";
 import jsPDF from "jspdf";
 import { useAuth } from "../context/AuthContext";
 import "jspdf-autotable";
@@ -142,9 +142,6 @@ const Intructor_Ficha = () => {
 
         // Limpiar el archivo seleccionado y el input
         setFile(null);
-        setTimeout(() => {
-          onClose(response.data);
-        }, 2000);
         if (fileInputRef.current) {
           fileInputRef.current.value = ""; // Restablecer el valor del input
         }
@@ -367,25 +364,30 @@ const Intructor_Ficha = () => {
 
       {/* Contenedor para los botones */}
       <div className="flex justify-end mt-6 fixed top-16 right-6 z-10 space-x-2">
-
-
-        {/* Botón Subir Excel */}
         {hasPermission("Subir Fichas e Instructores") && (
-          <div className="flex items-center space-x-2">
-            <input
-              type="file"
-              accept=".xlsx"
-              onChange={handleFileChange}
-              ref={fileInputRef}
-              className="text-xs"
-            />
+          <>
+            <div className="flex items-center space-x-2">
+              <input
+                type="file"
+                accept=".xlsx"
+                onChange={handleFileChange}
+                ref={fileInputRef}
+                className="text-xs"
+              />
+              <button
+                className="btn-primary2 mx-2"
+                onClick={handleUpload}
+              >
+                Subir Excel
+              </button>
+            </div>
             <button
-              className="btn-primary2  mx-2"
-              onClick={handleUpload}
+              className="btn-primary mx-2 text-xs px-2 py-1"
+              onClick={() => setIsOpenAddModal(true)}
             >
-              Subir Excel
+              Agregar relación
             </button>
-          </div>
+          </>
         )}
 
         <button
@@ -469,7 +471,7 @@ const Intructor_Ficha = () => {
         realacion={selectedInstructorFicha}
       />
     )}
-    <AddFichasModal
+    <AddInstructorFichaModal
       isOpen={isOpenAddModal}
       onClose={handleCloseAddModalFichas}
     />
