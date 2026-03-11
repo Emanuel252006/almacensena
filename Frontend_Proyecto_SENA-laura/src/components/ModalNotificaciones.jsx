@@ -23,11 +23,8 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
       const notificaciones = response.data;
 
       const unreadCount = notificaciones.filter(
-        (n) =>
-          n.usuarios &&
-          n.usuarios.length > 0 &&
-          n.usuarios[0]?.UsuarioNotificacion &&
-          !n.usuarios[0].UsuarioNotificacion.leida
+        (n) => n.usuarios?.[0]?.UsuarioNotificacion &&
+          !n.usuarios?.[0]?.UsuarioNotificacion?.leida
       ).length;
 
       setNotificaciones(notificaciones);
@@ -51,7 +48,7 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
           notificacion.id === id
             ? {
                 ...notificacion,
-                usuarios: notificacion.usuarios.map((usuario) => ({
+                usuarios: (notificacion.usuarios || []).map((usuario) => ({
                   ...usuario,
                   UsuarioNotificacion: {
                     ...usuario.UsuarioNotificacion,
@@ -68,8 +65,9 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
       }
 
       onNewNotifications(
-        notificaciones.filter((n) => !n.usuarios[0]?.UsuarioNotificacion?.leida)
-          .length
+        notificaciones.filter(
+          (n) => !n.usuarios?.[0]?.UsuarioNotificacion?.leida
+        ).length
       );
     } catch (error) {
       console.error("Error al marcar la notificación como leída:", error);
@@ -85,7 +83,7 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
           notificacion.id === id
             ? {
                 ...notificacion,
-                usuarios: notificacion.usuarios.map((usuario) => ({
+                usuarios: (notificacion.usuarios || []).map((usuario) => ({
                   ...usuario,
                   UsuarioNotificacion: {
                     ...usuario.UsuarioNotificacion,
@@ -98,8 +96,9 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
       );
 
       onNewNotifications(
-        notificaciones.filter((n) => !n.usuarios[0]?.UsuarioNotificacion?.leida)
-          .length + 1
+        notificaciones.filter(
+          (n) => !n.usuarios?.[0]?.UsuarioNotificacion?.leida
+        ).length + 1
       );
     } catch (error) {
       console.error("Error al marcar la notificación como no leída:", error);
@@ -138,7 +137,7 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
                 <div
                   key={notificacion.id}
                   className={`border-b border-gray-200 py-2 flex flex-col p-4 mb-2 rounded-lg ${
-                    notificacion.usuarios[0]?.UsuarioNotificacion?.leida
+                    notificacion.usuarios?.[0]?.UsuarioNotificacion?.leida
                       ? "bg-white"
                       : "bg-green-200"
                   }`}
@@ -167,13 +166,13 @@ const ModalNotificaciones = ({ isOpen, onClose, onNewNotifications }) => {
                   </div>
                   <button
                     onClick={() =>
-                      notificacion.usuarios[0]?.UsuarioNotificacion?.leida
+                      notificacion.usuarios?.[0]?.UsuarioNotificacion?.leida
                         ? handleMarkAsUnread(notificacion.id)
                         : handleNotificationClick(notificacion.id)
                     }
                     className="text-sm text-blue-500 mt-2"
                   >
-                    {notificacion.usuarios[0]?.UsuarioNotificacion?.leida
+                    {notificacion.usuarios?.[0]?.UsuarioNotificacion?.leida
                       ? "Marcar como no leída"
                       : "Marcar como leída"}
                   </button>

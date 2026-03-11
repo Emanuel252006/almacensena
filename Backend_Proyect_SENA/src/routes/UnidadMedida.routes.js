@@ -5,7 +5,8 @@ import { getAllUnits, getUnitById } from '../controllers/Productos/UnidaddeMedid
 
 const UnidadMedidaRouter = express.Router();
 
-UnidadMedidaRouter.get('/units',  rutaProtegida,validarPermiso('Obtener Unidades medida'),getAllUnits);
+// Lista de unidades: solo requiere estar autenticado (se usa para mostrar info en coordinador)
+UnidadMedidaRouter.get('/units', rutaProtegida, getAllUnits);
 UnidadMedidaRouter.get('/units/:id', rutaProtegida,validarPermiso('Obtener Unidades medida'), getUnitById);
 
 export default UnidadMedidaRouter;

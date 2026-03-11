@@ -46,10 +46,8 @@ const AddProductModal2 = ({ isOpen, onClose, product }) => {
     const fetchsubcategorias = async () => {
       try {
         const response = await api.get("/subcategoria/estado");
-        const filteredSubcategorias = response.data.filter(
-          (Categoria) => Categoria.CategoriaId === 4
-        );
-        setSubcategorias(filteredSubcategorias);
+        // Mostrar todas las subcategorías activas; el tipo se decide por la categoría que elijas
+        setSubcategorias(response.data);
       } catch (error) {
       }
     };

@@ -52,6 +52,7 @@ const Permiso = conexion.define("Permiso",
       //Fichas E Instructores
       { nombrePermiso: "Actualizacion de trimestres" },
       { nombrePermiso: " Mostrar actualizacion trimestres" },
+      { nombrePermiso: "Subir Fichas e Instructores" },
 
       // Categoria
       { nombrePermiso: "Crear Categoria" },
@@ -125,16 +126,19 @@ const Permiso = conexion.define("Permiso",
       { nombrePermiso: "Autorizar prestamos" },
     ];
     const guardarPermisos = async () => {
-        try {
-          await Permiso.sync();
-          const permisos = await Permiso.findAll();
-          if (permisos.length === 0) {
-            await Permiso.bulkCreate(datosPermisos);
-          }
-        } catch (error) {
-          throw new Error(error.message);
+      try {
+        await Permiso.sync();
+
+        for (const permisoData of datosPermisos) {
+          await Permiso.findOrCreate({
+            where: { nombrePermiso: permisoData.nombrePermiso },
+            defaults: permisoData,
+          });
         }
-      };
+      } catch (error) {
+        throw new Error(error.message);
+      }
+    };
       setTimeout(() => {
         guardarPermisos();
       }, 2500);

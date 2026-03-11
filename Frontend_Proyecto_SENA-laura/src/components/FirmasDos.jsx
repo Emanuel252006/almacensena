@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/token";
 
-const FirmasDos = ({ accordionStates, onFirmaChange }) => {
+const FirmasDos = ({ accordionStates, onFirmaChange = () => {} }) => {
   const [firmaImagen, setFirmaImagen] = useState(null);
   const [firmaExistente, setFirmaExistente] = useState(null);
   const location = useLocation();

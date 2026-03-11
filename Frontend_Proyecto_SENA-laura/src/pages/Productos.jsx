@@ -29,23 +29,13 @@ const Productos = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const subcategoriaResponse = await api.get("/subcategoria", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      const subcategoriasCategoria1 = subcategoriaResponse.data
-        .filter((subcategoria) => subcategoria.CategoriaId === 1)
-        .map((subcategoria) => subcategoria.id);
       const productoResponse = await api.get("/producto", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
-      const productosFiltrados = productoResponse.data.filter(
-        (producto) => subcategoriasCategoria1.includes(producto.SubcategoriaId)
-      );
-      const productoconUnidadSub = productosFiltrados.map((produc) => ({
+      // Mostrar todos los productos; el filtrado por tipo se hace en las vistas de inventario general
+      const productoconUnidadSub = productoResponse.data.map((produc) => ({
         ...produc,
         productoNombre: produc.nombre,
         nombreUser: produc.Usuario ? produc.Usuario.nombre : "Desconocido",

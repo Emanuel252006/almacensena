@@ -39,6 +39,23 @@ export const putNotificaciones = async (req, res) => {
   }
 };
 
+export const getHistorial = async (req, res) => {
+  try {
+    const notificaciones = await Notificacion.findAll({
+      order: [["createdAt", "DESC"]],
+      include: [{ model: Usuario, attributes: ["id", "nombre"] }],
+    });
+    const historial = notificaciones.map((n) => ({
+      ...n.toJSON(),
+      tipoAccion: n.actionType,
+    }));
+    res.status(200).json(historial);
+  } catch (error) {
+    console.error("Error al obtener el historial:", error);
+    res.status(500).json({ message: "Error al obtener el historial" });
+  }
+};
+
 export const putNotificacionNoLeida = async (req, res) => {
   try {
     const { id } = req.params;

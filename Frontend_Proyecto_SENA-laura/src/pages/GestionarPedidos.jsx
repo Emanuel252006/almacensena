@@ -149,14 +149,24 @@ const GestionarPedidos = () => {
       });
 
       if (response.status === 200) {
-        toast.success("Pedido gestionado correctamente.");
-        navigate("/pedidos");
+        const correoOk = response.data?.correoEnviado === true;
+        const motivo = response.data?.motivoNoEnviado;
+        if (!correoOk) {
+          console.warn("[CORREO] No enviado.", motivo || "Sin motivo indicado.");
+        }
+        toast.success(
+          correoOk
+            ? "Pedido gestionado correctamente. Correo de notificación enviado."
+            : `Pedido gestionado correctamente. Correo no enviado${motivo ? ": " + motivo : "."}`
+        );
+        setTimeout(() => navigate("/pedidos"), 1800);
       } else {
         showToastError("Error al gestionar el pedido.");
       }
     } catch (error) {
       console.error("Error al gestionar el pedido:", error);
-      showToastError("Error al gestionar el pedido.");
+      const msg = error.response?.data?.message || "Error al gestionar el pedido.";
+      showToastError(msg);
     }
   };
 

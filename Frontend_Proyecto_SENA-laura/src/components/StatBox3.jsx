@@ -14,14 +14,13 @@ const StatBox3 = React.memo(({ icon })=> {
     const fetchPrestamos = async () => {
       try {
         const response = await api.get("/prestamos");
-        const prestamos = response.data;
+        const prestamos = response.data || [];
 
         setTotalPrestamos(prestamos.length);
 
         const herramientasContador = {};
-
-        prestamos.forEach((prestamo) => {
-          prestamo.Herramienta.forEach((herramienta) => {
+        (prestamos || []).forEach((prestamo) => {
+          (prestamo.Herramienta || []).forEach((herramienta) => {
             const nombreHerramienta = herramienta.nombre;
             if (!herramientasContador[nombreHerramienta]) {
               herramientasContador[nombreHerramienta] = 0;
@@ -30,8 +29,15 @@ const StatBox3 = React.memo(({ icon })=> {
           });
         });
 
-        const herramientaMasUsada = Object.keys(herramientasContador).reduce(
-          (a, b) => (herramientasContador[a] > herramientasContador[b] ? a : b)
+        const keysH = Object.keys(herramientasContador);
+        if (keysH.length === 0) {
+          setHerramientaMasUsada("Sin datos");
+          setUsoHerramienta(0);
+          setCondicion("N/A");
+          return;
+        }
+        const herramientaMasUsada = keysH.reduce((a, b) =>
+          herramientasContador[a] > herramientasContador[b] ? a : b
         );
 
         const usoHerramienta = herramientasContador[herramientaMasUsada];

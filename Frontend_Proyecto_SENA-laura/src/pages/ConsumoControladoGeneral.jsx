@@ -29,23 +29,13 @@ const ConsumoControladoGeneral = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const subcategoriaResponse = await api.get("/subcategoria", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      const subcategoriasCategoria4 = subcategoriaResponse.data
-        .filter((subcategoria) => subcategoria.CategoriaId === 4)
-        .map((subcategoria) => subcategoria.id);
       const productoResponse = await api.get("/producto", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
-      const productosFiltrados = productoResponse.data.filter(
-        (producto) => subcategoriasCategoria4.includes(producto.SubcategoriaId)
-      );
-      const productoconUnidadSub = productosFiltrados.map((produc) => ({
+      // Mostrar todos los productos registrados
+      const productoconUnidadSub = productoResponse.data.map((produc) => ({
         ...produc,
         productoNombre: produc.nombre,
         nombreUser: produc.Usuario ? produc.Usuario.nombre : "Desconocido",

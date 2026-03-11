@@ -75,10 +75,11 @@ const Resumen = () => {
     const fetchHistorial = async () => {
       try {
         const response = await api.get("/historial");
-        setHistorial(response.data);
-        setLoading(false);
+        setHistorial(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.error("Error al obtener el historial:", error);
+        setHistorial([]);
+      } finally {
         setLoading(false);
       }
     };

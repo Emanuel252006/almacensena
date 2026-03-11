@@ -203,14 +203,13 @@ const TablaPedidosGestion = ({ actualizarCantidadSalida }) => {
               <input
                 type="number"
                 value={data[rowIndex].cantidadSalida || ""}
-                onChange={(e) => {
-                  const cantidadSalida = parseInt(e.target.value);
+                onChange={(e) =>
                   handleCantidadSalidaChange(
                     rowIndex,
-                    cantidadSalida,
+                    e.target.value,
                     productoId
-                  );
-                }}
+                  )
+                }
                 className="border px-2 py-1 rounded text-center"
                 style={{ width: "60px" }}
               />

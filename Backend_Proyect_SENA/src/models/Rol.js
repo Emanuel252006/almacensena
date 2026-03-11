@@ -1,5 +1,5 @@
 import { DataTypes } from "sequelize";
-import { conexion } from "../conexion.js";
+import { conexion, conexionLista } from "../conexion.js";
 
 const Rol = conexion.define(
   "Rol",
@@ -42,7 +42,8 @@ const Rol = conexion.define(
 
 const insertarRoles = async (datos) => {
   try {
-    await Rol.sync();
+    // No llamar Rol.sync(): la tabla la crea conexion.sync({ alter: true }) en hacerConexion.
+    // Hacer sync aquí provocaba choque con ese sync y error "pg_class_relname_nsp_index".
 
     for (const rol of datos) {
       const rolNameUpper = rol.rolName.toUpperCase();
@@ -60,14 +61,15 @@ const insertarRoles = async (datos) => {
     }
   } catch (error) {
     console.error("Error al insertar roles:", error.message);
-    throw new Error(error.message);
   }
 };
 
-insertarRoles([
-  { rolName: "ADMIN" },
-  { rolName: "USUARIO" },
-  { rolName: "COORDINADOR" },
-]);
+// Ejecutar después del sync de la conexión para evitar choque con pg_class_relname_nsp_index
+const ROLES_INICIALES = [
+  { rolName: "Administrador" },
+  { rolName: "Instructor" },
+  { rolName: "Aprendiz" },
+];
+conexionLista.then(() => insertarRoles(ROLES_INICIALES));
 
 export default Rol;

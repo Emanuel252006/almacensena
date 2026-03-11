@@ -12,11 +12,16 @@ const StatBox2 = ({ icon }) => {
     const fetchProductos = async () => {
       try {
         const response = await api.get("/producto");
-        const productos = response.data;
+        const productos = response.data || [];
 
+        if (productos.length === 0) {
+          setProductoMasAgotado({ nombre: "Sin datos", cantidadActual: 0, cantidadEntrada: 1 });
+          setPorcentajeDisponible(0);
+          return;
+        }
         const productoConMenorDisponibilidad = productos.reduce((a, b) => {
-          const porcentajeA = (a.cantidadActual / a.cantidadEntrada) * 100;
-          const porcentajeB = (b.cantidadActual / b.cantidadEntrada) * 100;
+          const porcentajeA = (a.cantidadActual / (a.cantidadEntrada || 1)) * 100;
+          const porcentajeB = (b.cantidadActual / (b.cantidadEntrada || 1)) * 100;
           return porcentajeA < porcentajeB ? a : b;
         });
 

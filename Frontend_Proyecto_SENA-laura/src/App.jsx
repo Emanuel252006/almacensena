@@ -39,7 +39,12 @@ import GestionarPrestamos from "./pages/GestionarPrestamos.jsx";
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true,
+        }}
+      >
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/contras_1" element={<Contras_1 />} />

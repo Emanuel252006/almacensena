@@ -23,7 +23,7 @@ export const login = async (req, res) => {
     });
 
     if (!usuario) {
-      return res.status(404).json({
+      return res.status(401).json({
         message: "Credenciales inválidas",
       });
     }
@@ -36,7 +36,7 @@ export const login = async (req, res) => {
 
     const esPasswordValido = await bcrypt.compare(password, usuario.password);
     if (!esPasswordValido) {
-      return res.status(404).json({
+      return res.status(401).json({
         message: "Credenciales inválidas",
       });
     }

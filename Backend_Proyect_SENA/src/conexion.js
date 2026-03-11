@@ -53,4 +53,5 @@ export const hacerConexion = async () => {
   }
 };
 
-hacerConexion();
+// Una sola promesa de conexión; otros módulos pueden usarla para ejecutar algo después del sync
+export const conexionLista = hacerConexion(); 

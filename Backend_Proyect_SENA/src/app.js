@@ -20,11 +20,8 @@ import UnidadMedidaRouter from "./routes/UnidadMedida.routes.js";
 import Pedido from "./routes/Pedidos.routes.js";
 import PedidoRouter from "./routes/Pedidos.routes.js";
 import HerramientaRouter from "./routes/Herramienta.routes.js";
-<<<<<<< HEAD
 import PrestamoRouter from "./routes/Prestamos.routes.js";
-import NotificacionRouter from "./routes/Notificacion.routes.js"
-=======
->>>>>>> 780e5c0f19dde82a52376613e356a39b2f1cf8ba
+import NotificacionRouter from "./routes/Notificacion.routes.js";
 
 const app = express();
 
@@ -44,6 +41,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+// Redirigir al frontend; /login solo acepta POST para el API, el resto redirige
+const FRONTEND_URL = "http://localhost:5173";
+app.get("/", (req, res) => res.redirect(FRONTEND_URL));
+app.all("/login", (req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD") return res.redirect(302, FRONTEND_URL);
+  next();
+});
+
 app.use(
   UsuarioRouter,
   RolRouter,
@@ -60,13 +65,9 @@ app.use(
   UnidadMedidaRouter,
   Pedido,
   PedidoRouter,
-<<<<<<< HEAD
   HerramientaRouter,
   PrestamoRouter,
   NotificacionRouter
-=======
-  HerramientaRouter
->>>>>>> 780e5c0f19dde82a52376613e356a39b2f1cf8ba
 );
 
 export default app;

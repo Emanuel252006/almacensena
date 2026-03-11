@@ -45,10 +45,8 @@ const AddHerramientaModal = ({ isOpen, onClose, herramienta }) => {
     const fetchsubcategorias = async () => {
       try {
         const response = await api.get("/subcategoria/estado");
-        const filteredSubcategorias = response.data.filter(
-          (Categoria) => Categoria.CategoriaId === 2 
-        );
-        setSubcategorias(filteredSubcategorias);
+        // Mostrar todas las subcategorías ACTIVAS disponibles para herramientas
+        setSubcategorias(response.data);
       } catch (error) {
       }
     };

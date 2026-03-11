@@ -7,8 +7,9 @@ const LineChart = ({ isCustomLineColors = false, isDashboard = false }) => {
   const [chartData, setChartData] = useState([]);
 
   const transformData = (pedidos) => {
+    if (!Array.isArray(pedidos) || pedidos.length === 0) return [];
     const groupedByServidor = pedidos.reduce((acc, pedido) => {
-      const servidor = pedido.servidorAsignado;
+      const servidor = pedido.servidorAsignado ?? "Sin asignar";
       const fechaPedido = new Date(pedido.createdAt);
       const mes = fechaPedido
         .toLocaleString("default", { month: "short" })
@@ -60,6 +61,16 @@ const LineChart = ({ isCustomLineColors = false, isDashboard = false }) => {
   useEffect(() => {
     fetchPedidos();
   }, []);
+
+  const hasValidData = Array.isArray(chartData) && chartData.length > 0 && chartData.every((s) => s?.data?.length > 0);
+
+  if (!hasValidData) {
+    return (
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#666" }}>
+        Sin datos de pedidos
+      </div>
+    );
+  }
 
   return (
     <ResponsiveLine

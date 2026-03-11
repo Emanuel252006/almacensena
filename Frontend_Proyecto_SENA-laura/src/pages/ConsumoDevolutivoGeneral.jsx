@@ -26,23 +26,13 @@ const ConsumoDevolutivoGeneral = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const subcategoriaResponse = await api.get("/subcategoria", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      const subcategoriasCategoria3 = subcategoriaResponse.data
-        .filter((subcategoria) => subcategoria.CategoriaId === 3)
-        .map((subcategoria) => subcategoria.id);
       const herramientaResponse = await api.get("/herramienta", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
-      const herramientaFiltrados = herramientaResponse.data.filter(
-        (herramienta) => subcategoriasCategoria3.includes(herramienta.SubcategoriaId)
-      );
-      const herramientaconUnidadSub = herramientaFiltrados.map((herram) => ({
+      // Mostrar todas las herramientas registradas
+      const herramientaconUnidadSub = herramientaResponse.data.map((herram) => ({
         ...herram,
         herramientaNombre: herram.nombre,
         nombreUser: herram.Usuario ? herram.Usuario.nombre : "Desconocido",

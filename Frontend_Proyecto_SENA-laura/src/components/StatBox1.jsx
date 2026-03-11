@@ -16,20 +16,24 @@ const StatBox1 = ({ icon }) => {
 
         const productoCantidadMap = {};
 
-        pedidos.forEach((pedido) => {
-          pedido.Productos.forEach((producto) => {
+        (pedidos || []).forEach((pedido) => {
+          (pedido.Productos || []).forEach((producto) => {
             if (!productoCantidadMap[producto.nombre]) {
               productoCantidadMap[producto.nombre] = 0;
             }
             productoCantidadMap[producto.nombre] +=
-              producto.PedidoProducto.cantidadSolicitar;
+              producto.PedidoProducto?.cantidadSolicitar ?? 0;
           });
         });
 
-        const nombreProductoMasPedido = Object.keys(productoCantidadMap).reduce(
-          (a, b) => (productoCantidadMap[a] > productoCantidadMap[b] ? a : b)
+        const keys = Object.keys(productoCantidadMap);
+        if (keys.length === 0) {
+          setProductoMasPedido({ nombre: "Sin datos", cantidad: 0 });
+          return;
+        }
+        const nombreProductoMasPedido = keys.reduce((a, b) =>
+          productoCantidadMap[a] > productoCantidadMap[b] ? a : b
         );
-
         const cantidad = productoCantidadMap[nombreProductoMasPedido];
         setProductoMasPedido({ nombre: nombreProductoMasPedido, cantidad });
       } catch (error) {
