@@ -163,28 +163,41 @@ export const uploadFichasInstructores = async (req, res) => {
     const errores = [];
 
     for (const [index, row] of rows.entries()) {
-      const nombreInstructor =
-        row.NOMBRE_INSTRUCTOR || row.NOMBRE || row.INSTRUCTOR;
-      const correoInstructor = row.CORREO_INSTRUCTOR || row.CORREO;
-      const celularInstructor = row.CELULAR_INSTRUCTOR || row.CELULAR;
+      const correoInstructorRaw =
+        row.CORREO_INSTRUCTOR || row.CORREO || row.INSTRUCTOR || "";
+      const correoInstructor =
+        correoInstructorRaw !== undefined && correoInstructorRaw !== null
+          ? String(correoInstructorRaw).trim().toLowerCase()
+          : "";
+
       const numeroFichaRaw = row.NUMERO_FICHA || row.FICHA;
-      const programaFicha = row.PROGRAMA_FICHA || row.PROGRAMA;
-      const jornadaFicha = row.JORNADA || "MAÑANA";
+      const programaFichaRaw = row.PROGRAMA_FICHA || row.PROGRAMA || "";
+      const jornadaRaw = row.JORNADA;
       const semestreRaw = row.SEMESTRE || row.TRIMESTRE;
 
       const numeroFicha =
         numeroFichaRaw !== undefined && numeroFichaRaw !== null
           ? String(numeroFichaRaw).trim()
           : "";
+      const programaFicha =
+        programaFichaRaw !== undefined && programaFichaRaw !== null
+          ? String(programaFichaRaw).trim().toUpperCase()
+          : "";
+      // Normalizar jornada a MAÑANA / TARDE / NOCHE
+      let jornadaFicha =
+        jornadaRaw !== undefined && jornadaRaw !== null
+          ? String(jornadaRaw).trim().toUpperCase()
+          : "MAÑANA";
+      if (!["MAÑANA", "TARDE", "NOCHE"].includes(jornadaFicha)) {
+        jornadaFicha = "MAÑANA";
+      }
       const semestre =
         semestreRaw !== undefined && semestreRaw !== null
           ? String(semestreRaw).trim()
           : "";
 
       if (
-        !nombreInstructor ||
         !correoInstructor ||
-        !celularInstructor ||
         !numeroFicha ||
         !programaFicha ||
         !semestre
@@ -201,13 +214,11 @@ export const uploadFichasInstructores = async (req, res) => {
           where: { correo: correoInstructor },
         });
         if (!instructor) {
-          instructor = await Instructores.create({
-            nombre: nombreInstructor,
-            correo: correoInstructor,
-            celular: celularInstructor,
-            EstadoId: 1,
-            UsuarioId,
-          });
+          conError++;
+          errores.push(
+            `Fila ${index + 2}: instructor con correo ${correoInstructor} no existe`
+          );
+          continue;
         }
 
         let ficha = await Fichas.findOne({

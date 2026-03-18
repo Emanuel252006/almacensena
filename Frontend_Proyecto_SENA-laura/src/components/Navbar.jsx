@@ -91,7 +91,7 @@ const Navbar = ({ sidebarToggle, setSidebarToggle }) => {
 
   return (
     <nav
-      className={`bg-gray-200 shadow px-4 py-3 flex justify-between items-center fixed top-0 left-0 z-50 w-full transition-all duration-300`}
+      className={`bg-gray-200 shadow px-4 py-1 flex justify-between items-center fixed top-0 left-0 z-50 w-full transition-all duration-300`}
       style={{
         marginLeft: sidebarToggle ? "16rem" : "0",
         width: sidebarToggle ? "calc(100% - 16rem)" : "100%",
@@ -105,7 +105,7 @@ const Navbar = ({ sidebarToggle, setSidebarToggle }) => {
         <span className="text-black font-semibold hidden md:inline">
           Bienvenido al inventario{" "}
         </span>
-        <span className="text-sena font-semibold mt-6 hidden md:inline">
+        <span className="text-sena font-semibold mt-1 hidden md:inline">
           Mobiliario
         </span>
       </div>

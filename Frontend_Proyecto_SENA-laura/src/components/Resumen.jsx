@@ -87,12 +87,6 @@ const Resumen = () => {
     fetchHistorial();
   }, []);
 
-  const navigate = useNavigate();
-
-  const handleRedirect = () => {
-    navigate("/reportes");
-  };
-
   return (
     <div>
       <Box m="20px">
@@ -113,36 +107,7 @@ const Resumen = () => {
               },
             }}
           />
-          <Box>
-            <Button
-              color="primary"
-              sx={{
-                backgroundColor: "primary.main",
-                color: "white",
-                fontSize: "16px",
-                fontWeight: "bold",
-                borderRadius: "8px",
-                padding: "10px 20px",
-                textTransform: "none",
-                "&:hover": {
-                  backgroundColor: "primary.dark",
-                  color: "white",
-                },
-                "&:active": {
-                  backgroundColor: "primary.light",
-                  color: "white",
-                },
-                "&:focus": {
-                  backgroundColor: "primary.main",
-                  color: "white",
-                },
-              }}
-              onClick={handleRedirect}
-            >
-              <DownloadIcon sx={{ mr: "10px" }} />
-              Descargar Reportes
-            </Button>
-          </Box>
+          
         </Box>
 
         {/* CUADRÍCULAS Y GRÁFICOS */}

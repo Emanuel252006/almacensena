@@ -125,7 +125,6 @@ const GestionarPrestamos = () => {
 
         if (response.status === 200) {
             toast.success("Devolución de préstamo gestionada correctamente.");
-            fetchherramientasDelPedido();
             navigate("/prestamos");
         } else {
             toast.error("Error al gestionar la devolución del préstamo.");
@@ -192,18 +191,6 @@ const GestionarPrestamos = () => {
         setProductosSalida(updatedProductos);
     };
 
-    const fetchherramientasDelPedido = async () => {
-        try {
-            const response = await api.get(`/prestamos/${prestamoId}/herramientas`);
-            if (response.status === 200) {
-            } else {
-                console.error("Error al obtener las herramientas del pedido");
-            }
-        } catch (error) {
-            console.error("Error al obtener las herramientas del pedido:", error);
-        }
-    };
-
     const handleGestionarPrestamo = async () => {
         try {
         const response = await api.put(`/prestamos/${prestamoId}/entrega`, {
@@ -212,7 +199,6 @@ const GestionarPrestamos = () => {
 
         if (response.status === 200) {
             toast.success("Prestamo gestionado correctamente.");
-            fetchherramientasDelPedido();
             navigate("/prestamos");
         } else {
             toast.error("Error al gestionar el Prestamo.", {

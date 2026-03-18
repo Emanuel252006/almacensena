@@ -21,6 +21,17 @@ const ProtectedRoute = ({
     return <Navigate to="/" replace />;
   }
 
+  const hasRequiredPermission =
+    requiredPermission &&
+    user?.DetallePermisos.some(
+      (p) => p.Permiso.nombrePermiso === requiredPermission
+    );
+
+  // Si tiene el permiso requerido, los checks de rol no aplican
+  if (hasRequiredPermission) {
+    return <Outlet />;
+  }
+
   if (requiredRoleId && user?.RolId !== requiredRoleId) {
     return <Navigate to="/no-permission" replace />;
   }
@@ -29,12 +40,7 @@ const ProtectedRoute = ({
     return <Navigate to="/no-permission" replace />;
   }
 
-  if (
-    requiredPermission &&
-    !user?.DetallePermisos.some(
-      (p) => p.Permiso.nombrePermiso === requiredPermission
-    )
-  ) {
+  if (requiredPermission && !hasRequiredPermission) {
     return <Navigate to="/no-permission" replace />;
   }
 

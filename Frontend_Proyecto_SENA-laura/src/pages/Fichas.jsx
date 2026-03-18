@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { api } from "../api/token";
 import { saveAs } from "file-saver";
 import { toast } from "react-toastify";
-import { useAuth } from "../context/AuthContext"; 
+import { useAuth } from "../context/AuthContext";
 import Sidebar from "../components/Sidebar";
 import Home from "../components/Home";
 import MUIDataTable from "mui-datatables";
@@ -29,20 +29,29 @@ const Fichas = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await api.get("/Fichas", {
+      const response = await api.get("/fichas-instructores", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
 
-      const fichasConUsuariosYEstados = response.data.map((ficha) => ({
-        ...ficha,
-        nombre: ficha.Usuario ? ficha.Usuario.nombre : "Desconocido",
-        estadoName: ficha.Estado ? ficha.Estado.estadoName : "Desconocido",
+      const fichaInstructor = response.data.map((relacion) => ({
+        ...relacion,
+        nombreUsuario: relacion.Usuario
+          ? relacion.Usuario.nombre
+          : "Desconocido",
+        NumeroFicha: relacion.Ficha
+          ? relacion.Ficha.NumeroFicha
+          : "Desconocido",
+        Programa: relacion.Ficha ? relacion.Ficha.Programa : "Desconocido",
+        Jornada: relacion.Ficha ? relacion.Ficha.Jornada : "Desconocido",
+        InstructorNombre: relacion.Instructore
+          ? relacion.Instructore.nombre
+          : "Desconocido",
       }));
 
-      fichasConUsuariosYEstados.sort((a, b) => a.id - b.id);
-      setData(fichasConUsuariosYEstados);
+      fichaInstructor.sort((a, b) => a.id - b.id);
+      setData(fichaInstructor);
     } catch (error) {
       console.error("Error fetching user data:", error);
       toast.error("Error al cargar los datos de las fichas", {
@@ -138,8 +147,8 @@ const Fichas = () => {
       },
     },
     {
-      name: "nombre",
-      label: "USUARIO",
+      name: "semestre",
+      label: "SEMESTRE",
       options: {
         customHeadRender: (columnMeta) => (
           <th 
@@ -151,8 +160,8 @@ const Fichas = () => {
       },
     },
     {
-      name: "estadoName",
-      label: "ESTADO",
+      name: "InstructorNombre",
+      label: "INSTRUCTOR",
       options: {
         customHeadRender: (columnMeta) => (
           <th 
@@ -160,16 +169,20 @@ const Fichas = () => {
             className="text-center bg-white text-black uppercase text-xs font-bold">{columnMeta.label}
           </th>
         ),
-        customBodyRender: (value) => (
-          <div
-            className={clsx("text-center", {
-              "text-green-500": value === "ACTIVO",
-              "text-red-500": value === "INACTIVO",
-            })}
-          >
-            {value}
-          </div>
+        customBodyRender: (value) => <div className="text-center">{value}</div>,
+      },
+    },
+    {
+      name: "nombreUsuario",
+      label: "USUARIO",
+      options: {
+        customHeadRender: (columnMeta) => (
+          <th 
+            key={columnMeta.label}
+            className="text-center bg-white text-black uppercase text-xs font-bold">{columnMeta.label}
+          </th>
         ),
+        customBodyRender: (value) => <div className="text-center">{value}</div>,
       },
     },
     {
@@ -203,7 +216,9 @@ const Fichas = () => {
       Ficha: row.data[1],
       Programa: row.data[2],
       Jornada: row.data[3],
-      nombre: row.data[4],
+      Semestre: row.data[4],
+      Instructor: row.data[5],
+      Usuario: row.data[6],
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -225,15 +240,24 @@ const Fichas = () => {
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    const tableColumn = ["Ficha", "Programa", "Jornada", "Usuario"];
+    const tableColumn = [
+      "Ficha",
+      "Programa",
+      "Jornada",
+      "Semestre",
+      "Instructor",
+      "Usuario",
+    ];
     const tableRows = [];
 
     data.forEach((row) => {  
         const rowData = [
-            row.NumeroFicha,      
-            row.Programa,         
-            row.Jornada,          
-            row.nombre,           
+          row.NumeroFicha,
+          row.Programa,
+          row.Jornada,
+          row.semestre,
+          row.InstructorNombre,
+          row.nombreUsuario,
         ];
         tableRows.push(rowData);
     });
@@ -252,6 +276,30 @@ const Fichas = () => {
     doc.save("Fichas.pdf");
 };
 
+  const handleDownloadExcelTemplate = () => {
+    const templateData = [
+      {
+        CORREO_INSTRUCTOR: "",
+        NUMERO_FICHA: "",
+        PROGRAMA_FICHA: "",
+        JORNADA: "",
+        SEMESTRE: "",
+      },
+    ];
+
+    const worksheet = XLSX.utils.json_to_sheet(templateData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Plantilla");
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array",
+    });
+    const blob = new Blob([excelBuffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    saveAs(blob, "plantilla_fichas_instructores.xlsx");
+  };
+
   return (
     <div className="flex min-h-screen">
       <Sidebar sidebarToggle={sidebarToggle} />
@@ -265,22 +313,30 @@ const Fichas = () => {
           setSidebarToggle={setSidebarToggle}
         />
 
-        {/* Contenedor para los botones */}
-        <div className="flex justify-end mt-6 fixed top-16 right-6 z-10">
-          <button 
-            className="btn-black mr-2" 
-            onClick={handleExportPDF}
-          >
-            Exportar PDF
-          </button>
-          {hasPermission("Crear Ficha") && (
+        {/* Contenedor para botones */}
+        <div className="flex items-center justify-end mt-6 fixed top-16 left-0 right-6 z-10 px-4">
+          <div className="flex justify-end gap-4 ml-4">
             <button
-              className="btn-primary"
-              onClick={() => setIsOpenAddModal(true)}
+              className="btn-black"
+              onClick={handleExportPDF}
             >
-              Agregar Ficha
+              Exportar PDF
             </button>
-          )}
+            <button
+              className="btn-black"
+              onClick={handleDownloadExcelTemplate}
+            >
+              Plantilla Excel fichas
+            </button>
+            {hasPermission("Crear Ficha") && (
+              <button
+                className="btn-primary"
+                onClick={() => setIsOpenAddModal(true)}
+              >
+                Agregar Ficha
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Contenedor de la tabla */}

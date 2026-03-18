@@ -6,6 +6,7 @@ import {
   FaUnity,
   FaClipboardList,
   FaFileSignature,
+  FaChartBar,
 } from "react-icons/fa";
 import { FaUserLarge } from "react-icons/fa6";
 import { PiChalkboardTeacher } from "react-icons/pi";
@@ -32,13 +33,12 @@ const Sidebar = ({ sidebarToggle }) => {
     fichas: false,
     categorias: false,
     general: false,
-    subdireccion: false,
   });
 
   const { user } = useAuth();
 
   const handleClick = () => {
-    navigate("/dashboard");
+    navigate("/home");
   };
 
   const handleToggle = (panel) => {
@@ -75,44 +75,51 @@ const Sidebar = ({ sidebarToggle }) => {
       <hr />
       <ul className="mt-3 text-white font-bold font-inter">
         <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
-          <a href="/dashboard" className="px-3">
+          <a href="/home" className="px-3">
             <FaHome className="inline-block w-6 h-6 mr-2 -mt-2"></FaHome>
+            Inicio
+          </a>
+        </li>
+        <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
+          <a href="/dashboard" className="px-3">
+            <FaChartBar className="inline-block w-6 h-6 mr-2 -mt-2"></FaChartBar>
             Dashboard
           </a>
         </li>
-        
-          {/* Autorizar */}
-          {(hasPermission("Autorizar pedidos") ||
-          hasPermission("Autorizar prestamos")) && (
-          <li className="mb-2">
-          <div
-            className="flex items-center justify-between px-3 py-2 rounded hover:shadow hover:bg-gray-700 cursor-pointer"
-            onClick={() => handleToggle("autorizar")}
-          >
-            <div className="flex items-center">
-              <FaFileSignature className="inline-block w-6 h-6 mr-2 -mt-2"></FaFileSignature>
-              Autorizar Pedidos
-            </div>
-            <span>{expanded.autorizar ? "-" : "+"}</span>
-          </div>
-          {expanded.autorizar && (
-            <ul className="bg-black text-center text-white text-sm">
-              <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                <a href="/autPedidos" className="px-3 flex items-center">
-                  <LiaDropbox className="inline-block w-4 h-4 mr-2 -mt-1"></LiaDropbox>
-                  Productos
-                </a>
-              </li>
-              <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                <a href="/autPrestamos" className="px-3 flex items-center">
-                  <FiTool className="inline-block w-4 h-4 mr-2 -mt-1"></FiTool>
-                  Herramientas
-                </a>
-              </li>
-            </ul>
+
+        {/* Autorizar: solo se muestra al coordinador (RolId === 3) */}
+        {user.RolId === 3 &&
+          (hasPermission("Autorizar pedidos") ||
+            hasPermission("Autorizar prestamos")) && (
+            <li className="mb-2">
+              <div
+                className="flex items-center justify-between px-3 py-2 rounded hover:shadow hover:bg-gray-700 cursor-pointer"
+                onClick={() => handleToggle("autorizar")}
+              >
+                <div className="flex items-center">
+                  <FaFileSignature className="inline-block w-6 h-6 mr-2 -mt-2" />
+                  Autorizar Pedidos
+                </div>
+                <span>{expanded.autorizar ? "-" : "+"}</span>
+              </div>
+              {expanded.autorizar && (
+                <ul className="bg-black text-center text-white text-sm">
+                  <li className="py-1 hover:bg-gray-700 rounded mx-4">
+                    <a href="/autPedidos" className="px-3 flex items-center">
+                      <LiaDropbox className="inline-block w-4 h-4 mr-2 -mt-1" />
+                      Productos
+                    </a>
+                  </li>
+                  <li className="py-1 hover:bg-gray-700 rounded mx-4">
+                    <a href="/autPrestamos" className="px-3 flex items-center">
+                      <FiTool className="inline-block w-4 h-4 mr-2 -mt-1" />
+                      Herramientas
+                    </a>
+                  </li>
+                </ul>
+              )}
+            </li>
           )}
-        </li>
-        )}
 
         {/* Usuarios */}
         <li className="mb-2">
@@ -162,45 +169,22 @@ const Sidebar = ({ sidebarToggle }) => {
             </div>
             {expanded.formacion && (
               <ul className="bg-black text-center text-white text-sm">
-                <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                  <div
-                    className="flex items-center justify-between px-3 py-2 rounded hover:shadow hover:bg-gray-700 cursor-pointer"
-                    onClick={() => handleToggle("fichas")}
-                  >
-                    <div className="flex items-center">
-                      <SiGoogleclassroom className="inline-block w-4 h-4 mr-2 -mt-1"></SiGoogleclassroom>
+                {hasPermission("Vista Fichas") && (
+                  <li className="py-1 hover:bg-gray-700 rounded mx-4">
+                    <a href="/fichas" className="px-3 flex items-center">
+                      <FaArrowsDownToPeople className="inline-block w-4 h-4 mr-2 -mt-1" />
                       Fichas
-                    </div>
-                    <span>{expanded.fichas ? "-" : "+"}</span>
-                  </div>
-                </li>
-
-                {expanded.fichas && (
-                  <ul className="bg-black text-center text-white text-xs">
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a href="/fichas" className="px-3 flex items-center">
-                        <FaArrowsDownToPeople className="inline-block w-4 h-4 mr-2 -mt-1"></FaArrowsDownToPeople>
-                        Fichas
-                      </a>
-                    </li>
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a
-                        href="/instructor-fichas"
-                        className="px-3 flex items-center"
-                      >
-                        <RiTokenSwapLine className="inline-block w-4 h-4 mr-2 -mt-1"></RiTokenSwapLine>
-                        Fichas por Instructor
-                      </a>
-                    </li>
-                  </ul>
+                    </a>
+                  </li>
                 )}
-
-                <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                  <a href="/instructores" className="px-3 flex items-center">
-                    <PiChalkboardTeacher className="inline-block w-4 h-4 mr-2 -mt-1"></PiChalkboardTeacher>
-                    Instructores
-                  </a>
-                </li>
+                {hasPermission("Vista Instructores") && (
+                  <li className="py-1 hover:bg-gray-700 rounded mx-4">
+                    <a href="/instructores" className="px-3 flex items-center">
+                      <PiChalkboardTeacher className="inline-block w-4 h-4 mr-2 -mt-1" />
+                      Instructores
+                    </a>
+                  </li>
+                )}
               </ul>
             )}
           </li>
@@ -265,52 +249,11 @@ const Sidebar = ({ sidebarToggle }) => {
                   </ul>
                 )}
 
-                <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                  <div
-                    className="flex items-center justify-between px-3 py-2 rounded hover:shadow hover:bg-gray-700 cursor-pointer"
-                    onClick={() => handleToggle("subdireccion")}
-                  >
-                    <div className="flex items-center">
-                      <MdDirectionsWalk className="inline-block w-4 h-4 mr-2 -mt-1"></MdDirectionsWalk>
-                      Subdirección
-                    </div>
-                    <span>{expanded.subdireccion ? "-" : "+"}</span>
-                  </div>
-                </li>
-                {expanded.subdireccion && (
-                  <ul className="bg-black text-center text-white text-xs">
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a href="/productos" className="px-3 flex items-center">
-                        <LiaDropbox className="inline-block w-4 h-4 mr-2 -mt-1"></LiaDropbox>
-                        Consumo controlado
-                      </a>
-                    </li>
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a
-                        href="/herramientas"
-                        className="px-3 flex items-center"
-                      >
-                        <FiTool className="inline-block w-4 h-4 mr-2 -mt-1"></FiTool>
-                        Consumo devolutivo
-                      </a>
-                    </li>
-                  </ul>
-                )}
               </ul>
             )}
           </li>
         )}
         
-        {/* Otros enlaces */}
-        {hasPermission("Obtener Fichas e Instructores") && (
-        <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
-          <a href="/fichasCoordi" className="px-3">
-            <SiGoogleclassroom className="inline-block w-6 h-6 mr-2 -mt-2"></SiGoogleclassroom>
-            Gestión Fichas
-          </a>
-        </li>
-        )}
-
         {hasPermission("vista Prestamos") && (
           <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
             <a href="/prestamos" className="px-3">
@@ -327,6 +270,7 @@ const Sidebar = ({ sidebarToggle }) => {
             </a>
           </li>
         )}
+        
         {/* {hasPermission("vista Excel") && (
         <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
           <a href="/excel" className="px-3">

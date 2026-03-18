@@ -34,7 +34,6 @@ const SidebarCoord = ({ sidebarToggleCoord }) => {
     fichas: false,
     categorias: false,
     general: false,
-    subdireccion: false,
   });
 
   const { user } = useAuth();
@@ -117,13 +116,6 @@ const SidebarCoord = ({ sidebarToggleCoord }) => {
           </li>
         )}
 
-        <li className="mb-2 rounded hover:shadow hover:bg-gray-700 py-2">
-          <a href="/fichasCoordi" className="px-3">
-            <SiGoogleclassroom className="inline-block w-6 h-6 mr-2 -mt-2"></SiGoogleclassroom>
-            Gestión Fichas
-          </a>
-        </li>
-
         {/* Usuarios */}
         <li className="mb-2">
           <div
@@ -172,45 +164,22 @@ const SidebarCoord = ({ sidebarToggleCoord }) => {
             </div>
             {expanded.formacion && (
               <ul className="bg-black text-center text-white text-sm">
-                <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                  <div
-                    className="flex items-center justify-between px-3 py-2 rounded hover:shadow hover:bg-gray-700 cursor-pointer"
-                    onClick={() => handleToggle("fichas")}
-                  >
-                    <div className="flex items-center">
-                      <SiGoogleclassroom className="inline-block w-4 h-4 mr-2 -mt-1"></SiGoogleclassroom>
+                {hasPermission("Vista Fichas") && (
+                  <li className="py-1 hover:bg-gray-700 rounded mx-4">
+                    <a href="/fichas" className="px-3 flex items-center">
+                      <FaArrowsDownToPeople className="inline-block w-4 h-4 mr-2 -mt-1" />
                       Fichas
-                    </div>
-                    <span>{expanded.fichas ? "-" : "+"}</span>
-                  </div>
-                </li>
-
-                {expanded.fichas && (
-                  <ul className="bg-black text-center text-white text-xs">
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a href="/fichas" className="px-3 flex items-center">
-                        <FaArrowsDownToPeople className="inline-block w-4 h-4 mr-2 -mt-1"></FaArrowsDownToPeople>
-                        Fichas
-                      </a>
-                    </li>
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a
-                        href="/instructor-fichas"
-                        className="px-3 flex items-center"
-                      >
-                        <RiTokenSwapLine className="inline-block w-4 h-4 mr-2 -mt-1"></RiTokenSwapLine>
-                        Fichas por Instructor
-                      </a>
-                    </li>
-                  </ul>
+                    </a>
+                  </li>
                 )}
-
-                <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                  <a href="/instructores" className="px-3 flex items-center">
-                    <PiChalkboardTeacher className="inline-block w-4 h-4 mr-2 -mt-1"></PiChalkboardTeacher>
-                    Instructores
-                  </a>
-                </li>
+                {hasPermission("Vista Instructores") && (
+                  <li className="py-1 hover:bg-gray-700 rounded mx-4">
+                    <a href="/instructores" className="px-3 flex items-center">
+                      <PiChalkboardTeacher className="inline-block w-4 h-4 mr-2 -mt-1" />
+                      Instructores
+                    </a>
+                  </li>
+                )}
               </ul>
             )}
           </li>
@@ -275,37 +244,6 @@ const SidebarCoord = ({ sidebarToggleCoord }) => {
                   </ul>
                 )}
 
-                <li className="py-1 hover:bg-gray-700 rounded mx-4">
-                  <div
-                    className="flex items-center justify-between px-3 py-2 rounded hover:shadow hover:bg-gray-700 cursor-pointer"
-                    onClick={() => handleToggle("subdireccion")}
-                  >
-                    <div className="flex items-center">
-                      <MdDirectionsWalk className="inline-block w-4 h-4 mr-2 -mt-1"></MdDirectionsWalk>
-                      Subdirección
-                    </div>
-                    <span>{expanded.subdireccion ? "-" : "+"}</span>
-                  </div>
-                </li>
-                {expanded.subdireccion && (
-                  <ul className="bg-black text-center text-white text-xs">
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a href="/productos" className="px-3 flex items-center">
-                        <LiaDropbox className="inline-block w-4 h-4 mr-2 -mt-1"></LiaDropbox>
-                        Consumo controlado
-                      </a>
-                    </li>
-                    <li className="py-1 px-2 hover:bg-gray-700 rounded mx-4">
-                      <a
-                        href="/herramientas"
-                        className="px-3 flex items-center"
-                      >
-                        <FiTool className="inline-block w-4 h-4 mr-2 -mt-1"></FiTool>
-                        Consumo devolutivo
-                      </a>
-                    </li>
-                  </ul>
-                )}
               </ul>
             )}
           </li>

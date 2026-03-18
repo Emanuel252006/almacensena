@@ -68,7 +68,7 @@ const TablaPrestamosDevolucion = ({ actualizarObservacion }) => {
               nombre: herramienta.nombre,
               codigo: herramienta.codigo,
               HerramientumId: herramienta.id,
-              observaciones: herramienta.PrestamoHerramienta?.observacion || "",
+              observacion: herramienta.PrestamoHerramienta?.observacion || "",
               fechaEntrega,
               fechaDevolucion,
             };
@@ -198,7 +198,7 @@ const TablaPrestamosDevolucion = ({ actualizarObservacion }) => {
           return (
             <input
               type="text"
-              value={value}
+              value={value ?? ""}
               onChange={(e) =>
                 handleObservacionChange(e.target.value, rowIndex)
               }

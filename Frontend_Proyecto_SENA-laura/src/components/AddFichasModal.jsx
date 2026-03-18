@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { api } from "../api/token";
 import { FaTimes } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify";
@@ -6,13 +6,19 @@ import "react-toastify/dist/ReactToastify.css";
 
 const AddFichasModal = ({ isOpen, onClose, ficha }) => {
   const [estados, setEstados] = useState([]);
+  const [instructores, setInstructores] = useState([]);
   const [formErrors, setFormErrors] = useState({});
   const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState("manual"); // 'manual' | 'excel'
+  const [file, setFile] = useState(null);
+  const fileInputRef = useRef(null);
   const [formData, setFormData] = useState({
     NumeroFicha: "",
     Programa: "",
     Jornada: "",
     EstadoId: "",
+    InstructorId: "",
+    semestre: "",
   });
 
   useEffect(() => {
@@ -45,7 +51,29 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
       }
     };
 
+    const fetchInstructores = async () => {
+      try {
+        const token = document.cookie.replace(
+          /(?:(?:^|.*;\s*)token\s*\=\s*([^;]*).*$)|^.*$/,
+          "$1"
+        );
+        const response = await api.get("/Instructor", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const activos = response.data.filter(
+          (inst) =>
+            inst.Estado && inst.Estado.estadoName === "ACTIVO"
+        );
+        setInstructores(activos);
+      } catch (error) {
+        showToastError("Error al cargar los instructores");
+      }
+    };
+
     fetchStates();
+    fetchInstructores();
   }, []);
 
   const showToastError = (message) => {
@@ -66,6 +94,8 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
       Programa: "",
       Jornada: "",
       EstadoId: "",
+      InstructorId: "",
+      semestre: "",
     });
   };
 
@@ -110,7 +140,8 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
   };
 
   const handleCreate = async () => {
-    const { NumeroFicha, Jornada, Programa, EstadoId } = formData;
+    const { NumeroFicha, Jornada, Programa, EstadoId, InstructorId, semestre } =
+      formData;
 
     const NumeroFichaError = validateInput("NumeroFicha", NumeroFicha);
     const JornadaError = validateInput("Jornada", Jornada);
@@ -138,7 +169,7 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
       return;
     }
 
-    if (!NumeroFicha || !Programa || !Jornada || !EstadoId) {
+    if (!NumeroFicha || !Programa || !Jornada || !EstadoId || !InstructorId || !semestre) {
       if (!NumeroFicha) {
         showToastError("El campo 'Número de Ficha' es obligatorio.");
       }
@@ -150,6 +181,12 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
       }
       if (!EstadoId) {
         showToastError("El campo 'Estado' es obligatorio.");
+      }
+      if (!InstructorId) {
+        showToastError("El campo 'Instructor líder' es obligatorio.");
+      }
+      if (!semestre) {
+        showToastError("El campo 'Semestre' es obligatorio.");
       }
       return;
     }
@@ -168,6 +205,27 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
       });
 
       if (response.status === 200) {
+        const fichaCreada = response.data;
+
+        try {
+          await api.post(
+            "/fichas-instructores",
+            {
+              InstructorId,
+              FichaId: fichaCreada.id,
+              semestre,
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+        } catch (relError) {
+          showToastError(
+            "La ficha se creó, pero hubo un error al asignar el instructor líder."
+          );
+        }
         toast.success("Ficha agregada exitosamente", {
           position: "top-right",
           autoClose: 2000,
@@ -195,6 +253,86 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
     }
   };
 
+  const handleFileChange = (e) => {
+    setFile(e.target.files[0] || null);
+  };
+
+  const handleUploadExcelFichas = async () => {
+    if (!file) {
+      showToastError("Por favor selecciona un archivo de Excel");
+      return;
+    }
+
+    const formDataExcel = new FormData();
+    formDataExcel.append("file", file);
+
+    try {
+      const token = document.cookie.replace(
+        /(?:(?:^|.*;\s*)token\s*\=\s*([^;]*).*$)|^.*$/,
+        "$1"
+      );
+
+      const response = await api.post(
+        "/upload-fichas-instructores",
+        formDataExcel,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        const { procesadas = 0, conError = 0, errores = [] } =
+          response.data || {};
+
+        if (procesadas > 0) {
+          toast.success(
+            `Archivo procesado. Fichas creadas/relacionadas: ${procesadas}. Con error: ${conError}.`,
+            {
+              position: "top-right",
+              autoClose: 3000,
+              hideProgressBar: false,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: true,
+              progress: undefined,
+            }
+          );
+        } else if (conError > 0) {
+          const detalle =
+            errores && errores.length
+              ? ` Detalle: ${errores[0]}`
+              : "";
+          showToastError(
+            `No se creó ninguna ficha. Filas con error: ${conError}.${detalle}`
+          );
+        } else {
+          showToastError(
+            "El archivo se procesó pero no se encontraron filas válidas."
+          );
+        }
+
+        setFile(null);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+
+        if (procesadas > 0) {
+          setTimeout(() => {
+            onClose(response.data || true);
+          }, 2000);
+        }
+      } else {
+        showToastError("Hubo un problema al procesar el archivo de fichas");
+      }
+    } catch (error) {
+      console.error("Error al subir el archivo de fichas:", error);
+      showToastError("Error al subir el archivo de fichas");
+    }
+  };
+
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-fondo bg-opacity-50 ${
@@ -215,92 +353,174 @@ const AddFichasModal = ({ isOpen, onClose, ficha }) => {
                   Registro Fichas
                 </h6>
 
-                <div className="flex flex-col">
+                <div className="flex flex-col mb-2">
                   <label className="mb-1 font-bold text-sm">
-                    Numero de Ficha *
+                    Modo de registro
                   </label>
-                  <input
-                    className="bg-grisClaro text-sm rounded-lg px-2 h-8"
-                    type="text"
-                    name="NumeroFicha"
-                    value={formData.NumeroFicha}
-                    onChange={handleInputChange}
-                    maxLength={7}
-                  />
-                  {formErrors.NumeroFicha && (
-                    <div className="text-red-400 text-sm mt-1 px-2">
-                      {formErrors.NumeroFicha}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col">
-                  <label className="mb-1 font-bold text-sm">Programa *</label>
-                  <input
-                    className="bg-grisClaro text-sm rounded-lg px-2 h-8"
-                    type="text"
-                    name="Programa"
-                    value={formData.Programa}
-                    onChange={handleInputChange}
-                  />
-                  {formErrors.Programa && (
-                    <div className="text-red-400 text-sm mt-1">
-                      {formErrors.Programa}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col">
-                  <label className="mb-1 font-bold text-sm">Jornada *</label>
                   <select
                     className="bg-grisClaro text-sm rounded-lg px-2 h-8"
-                    name="Jornada"
-                    value={formData.Jornada}
-                    onChange={handleInputChange}
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value)}
                   >
-                    <option value="">Seleccione una Jornada</option>
-                    <option value="MAÑANA">MAÑANA</option>
-                    <option value="TARDE">TARDE</option>
-                    <option value="NOCHE">NOCHE</option>
+                    <option value="manual">Manual</option>
+                    <option value="excel">Carga masiva (Excel)</option>
                   </select>
                 </div>
 
-                <div className="flex flex-col">
-                  <label className="mb-1 font-bold text-sm">Estado *</label>
-                  <select
-                    className="bg-grisClaro text-sm rounded-lg px-2 h-8"
-                    name="EstadoId"
-                    value={formData.EstadoId}
-                    onChange={handleInputChange}
-                  >
-                    <option value="">Seleccione un estado</option>
-                    {estados.map((estado) => (
-                      <option
-                        key={estado.id}
-                        value={estado.id}
-                        style={{
-                          color:
-                            estado.estadoName === "ACTIVO"
-                              ? "green"
-                              : estado.estadoName === "INACTIVO"
-                              ? "red"
-                              : "inherit",
-                        }}
+                {mode === "manual" ? (
+                  <>
+                    <div className="flex flex-col">
+                      <label className="mb-1 font-bold text-sm">
+                        Numero de Ficha *
+                      </label>
+                      <input
+                        className="bg-grisClaro text-sm rounded-lg px-2 h-8"
+                        type="text"
+                        name="NumeroFicha"
+                        value={formData.NumeroFicha}
+                        onChange={handleInputChange}
+                        maxLength={7}
+                      />
+                      {formErrors.NumeroFicha && (
+                        <div className="text-red-400 text-sm mt-1 px-2">
+                          {formErrors.NumeroFicha}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col">
+                      <label className="mb-1 font-bold text-sm">
+                        Programa *
+                      </label>
+                      <input
+                        className="bg-grisClaro text-sm rounded-lg px-2 h-8"
+                        type="text"
+                        name="Programa"
+                        value={formData.Programa}
+                        onChange={handleInputChange}
+                      />
+                      {formErrors.Programa && (
+                        <div className="text-red-400 text-sm mt-1">
+                          {formErrors.Programa}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col">
+                      <label className="mb-1 font-bold text-sm">
+                        Jornada *
+                      </label>
+                      <select
+                        className="bg-grisClaro text-sm rounded-lg px-2 h-8"
+                        name="Jornada"
+                        value={formData.Jornada}
+                        onChange={handleInputChange}
                       >
-                        {estado.estadoName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                        <option value="">Seleccione una Jornada</option>
+                        <option value="MAÑANA">MAÑANA</option>
+                        <option value="TARDE">TARDE</option>
+                        <option value="NOCHE">NOCHE</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col">
+                      <label className="mb-1 font-bold text-sm">
+                        Estado *
+                      </label>
+                      <select
+                        className="bg-grisClaro text-sm rounded-lg px-2 h-8"
+                        name="EstadoId"
+                        value={formData.EstadoId}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Seleccione un estado</option>
+                        {estados.map((estado) => (
+                          <option
+                            key={estado.id}
+                            value={estado.id}
+                            style={{
+                              color:
+                                estado.estadoName === "ACTIVO"
+                                  ? "green"
+                                  : estado.estadoName === "INACTIVO"
+                                  ? "red"
+                                  : "inherit",
+                            }}
+                          >
+                            {estado.estadoName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col">
+                      <label className="mb-1 font-bold text-sm">
+                        Instructor líder *
+                      </label>
+                      <select
+                        className="bg-grisClaro text-sm rounded-lg px-2 h-8"
+                        name="InstructorId"
+                        value={formData.InstructorId}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Seleccione un instructor</option>
+                        {instructores.map((inst) => (
+                          <option key={inst.id} value={inst.id}>
+                            {inst.nombre} - {inst.correo}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col">
+                      <label className="mb-1 font-bold text-sm">
+                        Semestre *
+                      </label>
+                      <input
+                        className="bg-grisClaro text-sm rounded-lg px-2 h-8"
+                        type="text"
+                        name="semestre"
+                        value={formData.semestre}
+                        onChange={handleInputChange}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col mt-2 space-y-2">
+                    <p className="text-sm text-gray-600">
+                      Selecciona un archivo de Excel con la estructura de
+                      fichas e instructores que espera el sistema.
+                    </p>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".xlsx,.xls"
+                      onChange={handleFileChange}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
               </div>
               <div className="sm:w-full md:w-full flex flex-col justify-end">
                 <div className="flex justify-center mt-4 mb-4 mx-2">
                   <button className="btn-danger2 mx-2" onClick={onClose}>
                     Cancelar
                   </button>
-                  <button className="btn-primary2 mx-2" onClick={handleCreate}>
-                    Agregar
-                  </button>
+                  {mode === "manual" ? (
+                    <button
+                      className="btn-primary2 mx-2"
+                      onClick={handleCreate}
+                    >
+                      Agregar
+                    </button>
+                  ) : (
+                    <button
+                      className="btn-primary2 mx-2"
+                      onClick={handleUploadExcelFichas}
+                    >
+                      Importar desde Excel
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

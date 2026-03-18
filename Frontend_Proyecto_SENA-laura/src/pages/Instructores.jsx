@@ -289,6 +289,29 @@ const Instructores = () => {
     doc.save("Instructores.pdf");
   };
 
+  const handleDownloadExcelTemplateInstructores = () => {
+    const templateData = [
+      {
+        NOMBRE: "",
+        CORREO: "",
+        CELULAR: "",
+        ESTADO: "ACTIVO",
+      },
+    ];
+
+    const worksheet = XLSX.utils.json_to_sheet(templateData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Plantilla");
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array",
+    });
+    const blob = new Blob([excelBuffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    saveAs(blob, "plantilla_instructores.xlsx");
+  };
+
   return (
     <div className="flex min-h-screen">
       <Sidebar sidebarToggle={sidebarToggle} />
@@ -304,14 +327,22 @@ const Instructores = () => {
 
         {/* Contenedor para los botones */}
         <div className="flex justify-end mt-6 fixed top-16 right-6 z-10">
-          <button className="btn-black mr-2" onClick={handleExportPDF}>
-            Exportar PDF
-          </button>
-          {hasPermission("Crear Instructor") && (
-            <button className="btn-primary" onClick={handleOpenAddModal}>
-              Agregar Instructor
+          <div className="flex justify-end gap-4">
+            <button className="btn-black" onClick={handleExportPDF}>
+              Exportar PDF
             </button>
-          )}
+            <button
+              className="btn-black"
+              onClick={handleDownloadExcelTemplateInstructores}
+            >
+              Plantilla Excel instructores
+            </button>
+            {hasPermission("Crear Instructor") && (
+              <button className="btn-primary" onClick={handleOpenAddModal}>
+                Agregar Instructor
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Contenedor de la tabla */}

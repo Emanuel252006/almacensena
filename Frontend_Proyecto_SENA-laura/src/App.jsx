@@ -16,6 +16,7 @@ import UnidadMedida from "./pages/UnidadMedida.jsx";
 import Productos from "./pages/Productos.jsx";
 import Herramientas from "./pages/Herramientas.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import HomePage from "./pages/Home.jsx";
 import Prestamos from "./pages/Prestamos.jsx";
 import Pedidos from "./pages/Pedidos.jsx";
 import Historial from "./pages/Historial.jsx";
@@ -26,8 +27,6 @@ import FormatoHerram from "./pages/FormatoHerram.jsx";
 import HomeCoord from "./pages/HomeCoord.jsx";
 import NoPermiso from "./components/NoPermiso.jsx";
 import Intructor_Ficha from "./pages/Instructor_Ficha.jsx";
-import FichasCoordi from "./pages/FichasCoordi.jsx";
-import Reportes from "./pages/Reportes.jsx";
 import ConsumoDevolutivoGeneral from "./pages/ConsumoDevolutivoGeneral.jsx";
 import ConsumoControladoGeneral from "./pages/ConsumoControladoGeneral.jsx";
 import AutorizarPedidos from "./pages/AutorizarPedidos.jsx";
@@ -57,6 +56,7 @@ function App() {
 
           {/* Rutas protegidas */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/home" element={<HomePage />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/historial" element={<Historial />} />
             <Route path="/roles" element={<Roles />} /> 
@@ -79,7 +79,7 @@ function App() {
               path="/instructor-fichas"
               element={<ProtectedRoute requiredPermission="Vista Fichas" />}
             >
-              <Route path="" element={<Intructor_Ficha />} />
+              <Route path="" element={<Fichas />} />
             </Route>
             <Route
               path="/instructores"
@@ -150,18 +150,12 @@ function App() {
             <Route path="/gestionarPrestamos" element={<GestionarPrestamos />} />
           </Route>
 
-          <Route element={<ProtectedRoute requiredRoleId={3} />}>
+          <Route element={<ProtectedRoute requiredRoleIds={[1, 3]} />}>
             <Route path="/homecoord" element={<HomeCoord />} />
             <Route path="/autPedidos" element={<AutorizarPedidos />} />
             <Route path="/autPrestamos" element={<AutorizarPrestamos />} />
             <Route path="/firmaPedidos" element={<FirmaPedidos />} />
             <Route path="/firmaPrestamos" element={<FirmaPrestamos />} />
-            <Route path="/fichasCoordi" element={<FichasCoordi />} />
-          </Route>
-
-          {/* Rutas protegidas por RolId 1 y 3 */}
-          <Route element={<ProtectedRoute requiredRoleIds={[1, 3]} />}>
-            <Route path="/reportes" element={<Reportes />} />
           </Route>
 
         </Routes>

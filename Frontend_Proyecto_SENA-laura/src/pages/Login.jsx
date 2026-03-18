@@ -119,11 +119,7 @@ const Login = () => {
             progress: undefined,
           });
           setTimeout(() => {
-            if (role.toUpperCase() === "COORDINADOR") {
-              navigate("/dashboard");
-            } else {
-              navigate("/dashboard");
-            }
+            navigate("/home");
           }, 2000);
         }
       } catch (error) {
